@@ -15,3 +15,6 @@ alias gl='git log --oneline'
 
 alias diff='diff --color=auto'
 
+alias ssh='TERM=xterm-256color ssh'
+
+alias codex-full='codex --sandbox danger-full-access --ask-for-approval on-request'
