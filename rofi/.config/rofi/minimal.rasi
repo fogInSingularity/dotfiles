@@ -1,0 +1,227 @@
+configuration {
+    font: "Noto Sans Mono 11";
+    show-icons: false;
+
+    combi-hide-mode-prefix: false;
+    combi-display-format: "{text}";
+
+    display-drun: "";
+    display-run: "";
+    display-window: "";
+
+    drun-display-format: "{name}";
+}
+
+* {
+    bg: rgba ( 30, 30, 46, 75 % );
+    bg-alt: rgba ( 205, 214, 244, 2.5 % );
+    bg-hover: rgba ( 205, 214, 244, 5.5 % );
+    border: rgba ( 205, 214, 244, 6.5 % );
+    border-hover: rgba ( 205, 214, 244, 11 % );
+
+    fg: #cdd6f4;
+    fg-dim: #a6adc8;
+    blue: rgba ( 137, 180, 250, 75 % );
+    blue-border: rgba ( 137, 180, 250, 80 % );
+    red: #f38ba8;
+    green: #a6e3a1;
+    yellow: #f9e2af;
+
+    transparent: rgba ( 0, 0, 0, 0 % );
+
+    font: "Noto Sans Mono 11";
+}
+
+window {
+    transparency: "real";
+    location: center;
+    anchor: center;
+    fullscreen: false;
+
+    width: 25%;
+    border: 1px;
+    border-color: @border;
+    border-radius: 8px;
+
+    background-color: @bg;
+    text-color: @fg;
+
+    padding: 10px;
+}
+
+mainbox {
+    background-color: @transparent;
+    spacing: 8px;
+    padding: 0px;
+}
+
+inputbar {
+    background-color: @bg-alt;
+    border: 1px;
+    border-color: @border;
+    border-radius: 8px;
+
+    padding: 8px 10px;
+    spacing: 8px;
+
+    text-color: @fg;
+    children: [ prompt, entry ];
+}
+
+prompt {
+    background-color: @transparent;
+    text-color: @blue;
+    padding: 0px;
+}
+
+entry {
+    background-color: @transparent;
+    text-color: @fg;
+    placeholder: "search";
+    placeholder-color: @fg-dim;
+    cursor: text;
+}
+
+message {
+    background-color: @bg-alt;
+    border: 1px;
+    border-color: @border;
+    border-radius: 8px;
+
+    padding: 8px;
+    text-color: @fg;
+}
+
+textbox {
+    background-color: @transparent;
+    text-color: @fg;
+}
+
+listview {
+    background-color: @transparent;
+
+    columns: 1;
+    lines: 8;
+    fixed-height: false;
+
+    spacing: 5px;
+    scrollbar: false;
+    cycle: true;
+    dynamic: true;
+}
+
+element {
+    background-color: @bg-alt;
+    border: 1px;
+    border-color: @border;
+    border-radius: 8px;
+
+    padding: 6px 9px;
+    spacing: 0px;
+
+    text-color: @fg;
+    cursor: pointer;
+
+    children: [ element-text ];
+}
+
+element normal.normal {
+    background-color: @bg-alt;
+    border-color: @border;
+    text-color: @fg;
+}
+
+element alternate.normal {
+    background-color: @bg-alt;
+    border-color: @border;
+    text-color: @fg;
+}
+
+element selected.normal {
+    background-color: @blue;
+    border-color: @blue-border;
+    text-color: #11111b;
+}
+
+element normal.urgent,
+element alternate.urgent {
+    background-color: rgba ( 243, 139, 168, 12 % );
+    border-color: rgba ( 243, 139, 168, 35 % );
+    text-color: @red;
+}
+
+element selected.urgent {
+    background-color: rgba ( 243, 139, 168, 75 % );
+    border-color: rgba ( 243, 139, 168, 80 % );
+    text-color: #11111b;
+}
+
+element normal.active,
+element alternate.active {
+    background-color: rgba ( 166, 227, 161, 8 % );
+    border-color: rgba ( 166, 227, 161, 28 % );
+    text-color: @green;
+}
+
+element selected.active {
+    background-color: rgba ( 166, 227, 161, 55 % );
+    border-color: rgba ( 166, 227, 161, 65 % );
+    text-color: #11111b;
+}
+
+element-text {
+    background-color: @transparent;
+    text-color: inherit;
+    vertical-align: 0.5;
+}
+
+mode-switcher {
+    background-color: @transparent;
+    spacing: 5px;
+}
+
+button {
+    background-color: @bg-alt;
+    border: 1px;
+    border-color: @border;
+    border-radius: 8px;
+
+    padding: 6px 9px;
+    text-color: @fg-dim;
+}
+
+button selected {
+    background-color: @blue;
+    border-color: @blue-border;
+    text-color: #11111b;
+}
+
+scrollbar {
+    background-color: @bg-alt;
+    handle-color: @border-hover;
+    border-radius: 8px;
+    width: 6px;
+    padding: 0px;
+}
+
+inputbar {
+    background-color: @bg-alt;
+    border: 1px;
+    border-color: @border;
+    border-radius: 8px;
+
+    padding: 8px 10px;
+    spacing: 8px;
+
+    text-color: @fg;
+    children: [ prompt, entry, textbox-corner ];
+}
+
+textbox-corner {
+    expand: false;
+    content: "";
+    font: "Font Awesome 6 Free 11";
+    text-color: @blue;
+    background-color: @transparent;
+    vertical-align: 0.5;
+}
