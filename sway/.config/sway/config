@@ -80,6 +80,11 @@ input type:keyboard {
 # your displays after another 300 seconds, and turn your screens back on when
 # resumed. It will also lock your screen before your computer goes to sleep.
 
+exec swayidle -w \
+    timeout 300 'swaylock -f' \
+    timeout 600 'swaymsg "output * power off"' resume 'swaymsg "output * power on"' \
+    before-sleep 'swaylock -f'
+
 ### Input configuration
 #
 # Example configuration:
@@ -106,6 +111,8 @@ input type:keyboard {
 
     # Start your launcher
     bindsym $mod+d exec $menu
+
+    bindsym $mod+Shift+s exec swaylock -f
 
     # Drag floating windows by holding down $mod and left mouse button.
     # Resize them with right mouse button + $mod.
