@@ -1,0 +1,29 @@
+#!/usr/bin/env python3
+import os
+from pathlib import Path
+import shutil
+import sys
+
+
+argument = sys.argv[0]
+invoked = Path(shutil.which(argument) or argument).absolute()
+root = Path(__file__).resolve().parent.parent
+bin_dir = invoked.parent
+
+for name in ("nvim", "{{ bundle_name }}-uninstall"):
+    link = bin_dir / name
+    if not link.is_symlink():
+        continue
+    target = Path(os.readlink(str(link)))
+    if not target.is_absolute():
+        target = link.parent / target
+    try:
+        target.absolute().relative_to(root)
+    except ValueError:
+        continue
+    link.unlink()
+
+if not (root / "{{ marker_file }}").is_file():
+    raise SystemExit("refusing to remove unrecognized directory: {}".format(root))
+shutil.rmtree(str(root))
+print("Removed {{ bundle_name }} from {}".format(root))

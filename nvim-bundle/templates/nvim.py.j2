@@ -1,0 +1,27 @@
+#!/usr/bin/env python3
+import os
+from pathlib import Path
+import sys
+
+
+root = Path(__file__).resolve().parent.parent
+xdg = root / "xdg"
+os.environ.update(
+    {
+        "XDG_CONFIG_HOME": str(xdg / "config"),
+        "XDG_DATA_HOME": str(xdg / "data"),
+        "XDG_STATE_HOME": str(xdg / "state"),
+        "XDG_CACHE_HOME": str(xdg / "cache"),
+        "{{ offline_variable }}": "1",
+        "NVIM_BUNDLE_ROOT": str(root),
+        "PATH": os.pathsep.join(
+            (
+                str(xdg / "data/nvim/mason/bin"),
+                str(root / "nvim/bin"),
+                os.environ.get("PATH", ""),
+            )
+        ),
+    }
+)
+executable = str(root / "nvim/bin/nvim")
+os.execve(executable, [executable] + sys.argv[1:], os.environ)

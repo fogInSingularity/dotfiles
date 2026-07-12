@@ -435,6 +435,7 @@ require("lazy").setup({
 			"saghen/blink.cmp",
 		},
 		config = function()
+			local offline = vim.env.NVIM_OFFLINE == "1"
 			-- Brief aside: **What is LSP?**
 			--
 			-- LSP provides Neovim with features like:
@@ -679,7 +680,10 @@ require("lazy").setup({
 				"yamlls",
 				"jsonls",
 			})
-			require("mason-tool-installer").setup({ ensure_installed = ensure_installed })
+			require("mason-tool-installer").setup({
+				ensure_installed = offline and {} or ensure_installed,
+				run_on_start = not offline,
+			})
 
 			require("mason-lspconfig").setup({
 				ensure_installed = {}, -- explicitly set to an empty table (Kickstart populates installs via mason-tool-installer)
@@ -929,7 +933,7 @@ require("lazy").setup({
 				"vimdoc",
 			},
 			-- Autoinstall languages that are not installed
-			auto_install = true,
+			auto_install = vim.env.NVIM_OFFLINE ~= "1",
 			highlight = {
 				enable = true,
 				-- Some languages depend on vim's regex highlighting system (such as Ruby) for indent rules.
