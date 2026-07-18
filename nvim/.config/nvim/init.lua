@@ -19,6 +19,17 @@ vim.g.maplocalleader = " "
 -- Set to true if you have a Nerd Font installed and selected in the terminal
 vim.g.have_nerd_font = false
 
+-- Neovim currently leaves Vivado constraints untyped and may mistake .v files
+-- for the V programming language. Make the HDL filetypes unambiguous so their
+-- language servers can attach reliably.
+vim.filetype.add({
+	extension = {
+		v = "verilog",
+		vh = "verilog",
+		xdc = "xdc",
+	},
+})
+
 -- [[ Setting options ]]
 -- See `:help vim.o`
 -- NOTE: You can change these options as you wish!
@@ -155,6 +166,12 @@ vim.api.nvim_create_autocmd("TextYankPost", {
 		vim.hl.on_yank()
 	end,
 })
+
+vim.api.nvim_create_user_command("TrimTrailing", function()
+	local view = vim.fn.winsaveview()
+	vim.cmd([[silent keepjumps keeppatterns %s/\s\+$//e]])
+	vim.fn.winrestview(view)
+end, { desc = "Remove trailing whitespace from the current buffer" })
 
 -- [[ Install `lazy.nvim` plugin manager ]]
 --    See `:help lazy.nvim.txt` or https://github.com/folke/lazy.nvim for more info
@@ -436,6 +453,7 @@ require("lazy").setup({
 		},
 		config = function()
 			local offline = vim.env.NVIM_OFFLINE == "1"
+			local bundle_build = vim.env.NVIM_BUNDLE_BUILD == "1"
 			-- Brief aside: **What is LSP?**
 			--
 			-- LSP provides Neovim with features like:
@@ -615,8 +633,28 @@ require("lazy").setup({
 			--  - settings (table): Override the default settings passed when initializing the server.
 			--        For example, to see the options for `lua_ls`, you could go to: https://luals.github.io/wiki/settings/
 			local servers = {
+				autotools_ls = {},
+				bashls = {},
+				jsonls = {},
+				pylsp = {},
+				tclsp = {},
+				-- SystemVerilog LSP backed by Mike Popoloski's slang frontend.
+				-- This is distinct from `slangd`, which serves the Shader Slang language.
+				slang_server = {
+					cmd = { "slang-server" },
+					filetypes = { "systemverilog", "verilog" },
+					root_markers = { ".git", ".slang" },
+				},
 				clangd = {
-					cmd = "clangd --compile-commands-dir=build --background-index --clang-tidy --header-insertion=never -j 4",
+					cmd = {
+						"clangd",
+						"--compile-commands-dir=build",
+						"--background-index",
+						"--clang-tidy",
+						"--header-insertion=never",
+						"-j",
+						"4",
+					},
 					filetypes = { "c", "cpp", "cuda", "cl" },
 					root_markers = {
 						".clangd",
@@ -652,7 +690,7 @@ require("lazy").setup({
 						},
 					},
 				},
-				cmakelang = {
+				neocmake = {
 					capabilities = capabilities,
 				},
 			}
@@ -673,32 +711,28 @@ require("lazy").setup({
 			local ensure_installed = vim.tbl_keys(servers or {})
 			vim.list_extend(ensure_installed, { -- https://github.com/mason-org/mason-registry
 				"stylua", -- Used to format Lua code
-				"clangd",
-				"cmakelang",
-				"pylsp",
 				"jupytext",
 				"yamlls",
-				"jsonls",
 			})
 			require("mason-tool-installer").setup({
 				ensure_installed = offline and {} or ensure_installed,
-				run_on_start = not offline,
+				run_on_start = not offline and not bundle_build,
 			})
 
-			require("mason-lspconfig").setup({
-				ensure_installed = {}, -- explicitly set to an empty table (Kickstart populates installs via mason-tool-installer)
-				automatic_installation = false,
-				handlers = {
-					function(server_name)
-						local server = servers[server_name] or {}
-						-- This handles overriding only values explicitly passed
-						-- by the server configuration above. Useful when disabling
-						-- certain features of an LSP (for example, turning off formatting for ts_ls)
-						server.capabilities = vim.tbl_deep_extend("force", {}, capabilities, server.capabilities or {})
-						require("lspconfig")[server_name].setup(server)
-					end,
-				},
-			})
+			-- Configure explicitly so custom servers (including slang-server on older
+			-- nvim-lspconfig pins) and Mason-managed servers behave the same way.
+			for server_name, server in pairs(servers) do
+				server.capabilities = vim.tbl_deep_extend("force", {}, capabilities, server.capabilities or {})
+				vim.lsp.config(server_name, server)
+				vim.lsp.enable(server_name)
+			end
+
+			if not offline then
+				require("mason-lspconfig").setup({
+					ensure_installed = {}, -- Kickstart populates installs via mason-tool-installer
+					automatic_enable = false,
+				})
+			end
 		end,
 	},
 
@@ -722,7 +756,18 @@ require("lazy").setup({
 				-- Disable "format_on_save lsp_fallback" for languages that don't
 				-- have a well standardized coding style. You can add additional
 				-- languages here or re-enable it for the disabled ones.
-				local disable_filetypes = { c = true, cpp = true }
+				local disable_filetypes = {
+					bash = true,
+					c = true,
+					cmake = true,
+					cpp = true,
+					json = true,
+					jsonc = true,
+					make = true,
+					automake = true,
+					python = true,
+					sh = true,
+				}
 				if disable_filetypes[vim.bo[bufnr].filetype] then
 					return nil
 				else
@@ -920,8 +965,13 @@ require("lazy").setup({
 			ensure_installed = {
 				"bash",
 				"c",
+				"cmake",
 				"cpp",
+				"json",
+				"make",
 				"python",
+				"tcl",
+				"verilog",
 				"diff",
 				"html",
 				"lua",

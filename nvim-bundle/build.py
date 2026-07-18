@@ -63,6 +63,13 @@ def parse_args():
         help="include configured Mason language tools",
     )
     parser.add_argument(
+        "--mason-timeout",
+        type=int,
+        default=900,
+        metavar="SECONDS",
+        help="maximum Mason installation time (default: 900)",
+    )
+    parser.add_argument(
         "--keep-work",
         action="store_true",
         help="keep the staging directory for debugging",
@@ -112,7 +119,7 @@ def extract_neovim(archive_path, destination):
     roots[0].replace(destination / "payload/nvim")
 
 
-def run_nvim(payload, *arguments, offline=True):
+def run_nvim(payload, *arguments, offline=True, timeout=None):
     xdg = payload / "xdg"
     environment = os.environ.copy()
     environment.update(
@@ -122,6 +129,7 @@ def run_nvim(payload, *arguments, offline=True):
             "XDG_STATE_HOME": str(xdg / "state"),
             "XDG_CACHE_HOME": str(xdg / "cache"),
             "NVIM_OFFLINE": "1" if offline else "0",
+            "NVIM_BUNDLE_BUILD": "1",
             "PATH": str(payload / "nvim/bin") + os.pathsep + environment.get("PATH", ""),
         }
     )
@@ -129,7 +137,30 @@ def run_nvim(payload, *arguments, offline=True):
         [str(payload / "nvim/bin/nvim"), "--headless", *arguments],
         check=True,
         env=environment,
+        timeout=timeout,
     )
+
+
+def install_mason_tools(payload, timeout):
+    try:
+        run_nvim(
+            payload,
+            "+MasonToolsInstallSync",
+            "+qa",
+            offline=False,
+            timeout=timeout,
+        )
+    except subprocess.TimeoutExpired as error:
+        staging = payload / "xdg/data/nvim/mason/staging"
+        pending = sorted(path.stem for path in staging.glob("*.lock"))
+        message = "Mason installation timed out after {} seconds".format(timeout)
+        if pending:
+            message += "; pending packages: {}".format(", ".join(pending))
+        log = payload / "xdg/state/nvim/mason.log"
+        if log.is_file():
+            lines = log.read_text(encoding="utf-8", errors="replace").splitlines()
+            message += "\nLast Mason log lines:\n" + "\n".join(lines[-20:])
+        raise RuntimeError(message) from error
 
 
 def make_mason_python_launchers_relocatable(payload, templates):
@@ -254,7 +285,7 @@ def build(args, work):
     if args.nvim_archive:
         shutil.copy2(str(args.nvim_archive.expanduser()), str(archive))
     else:
-        release = args.nvim_version if args.nvim_version == "stable" else args.nvim_version
+        release = args.nvim_version
         if release != "stable" and not release.startswith("v"):
             release = "v" + release
         url = "https://github.com/neovim/neovim/releases/download/{}/nvim-linux-{}.tar.gz".format(
@@ -269,7 +300,7 @@ def build(args, work):
     run_nvim(payload, "+Lazy! restore", "+qa")
     if args.with_mason:
         print("Installing configured Mason tools")
-        run_nvim(payload, "+MasonToolsInstallSync", "+qa", offline=False)
+        install_mason_tools(payload, args.mason_timeout)
         make_mason_python_launchers_relocatable(payload, templates)
 
     remove_build_metadata(payload)

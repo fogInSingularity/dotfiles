@@ -50,6 +50,14 @@ online build host matches the server:
 ./nvim-bundle/build.py --with-mason
 ```
 
+Mason installation is started exactly once in synchronous mode. It has a
+15-minute timeout by default so a missing installer callback cannot hang the
+build indefinitely. Override it when needed:
+
+```sh
+./nvim-bundle/build.py --with-mason --mason-timeout 1800
+```
+
 Python Mason launchers are made relocatable, but the target still needs a
 compatible system Python. The default bundle is much smaller and more portable.
 
