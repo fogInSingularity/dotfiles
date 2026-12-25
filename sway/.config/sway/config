@@ -45,8 +45,8 @@ output * bg ~/Images/wallpaper/kk.png fill
 #output * bg /usr/share/backgrounds/default.jxl fill
 
 # swaymsg -t get_outputs
-output HDMI-A-1 mode 2560x1440@99.946Hz pos 0 0
-output eDP-1 pos 2560 0
+output HDMI-A-1 mode 2560x1440@99.946Hz pos 1920 0
+output eDP-1 pos 0 0
 
 input "1739:52544:SYNA7DB5:00_06CB:CD40_Touchpad" {
     tap enabled
