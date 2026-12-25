@@ -310,6 +310,7 @@ require("lazy").setup({
 				{ "<leader>s", group = "[S]earch" },
 				{ "<leader>t", group = "[T]oggle" },
 				{ "<leader>h", group = "Git [H]unk", mode = { "n", "v" } },
+				{ "<leader>g", group = "[G]it diff/history", mode = { "n", "x" } },
 			},
 		},
 	},
@@ -928,6 +929,18 @@ require("lazy").setup({
 					hl.StatuslineGitAdded = { fg = colors.git.add, bg = colors.bg_statusline }
 					hl.StatuslineGitChanged = { fg = colors.git.change, bg = colors.bg_statusline }
 					hl.StatuslineGitRemoved = { fg = colors.git.delete, bg = colors.bg_statusline }
+					-- Keep Diffview's file list quiet; retain backgrounds in the actual diff.
+					hl.DiffviewFilePanelInsertions = { fg = colors.git.add }
+					hl.DiffviewFilePanelDeletions = { fg = colors.git.delete }
+					for _, status in ipairs({ "Added", "Untracked" }) do
+						hl["DiffviewStatus" .. status] = { fg = colors.git.add }
+					end
+					for _, status in ipairs({ "Modified", "Renamed", "Copied", "TypeChanged", "Unmerged" }) do
+						hl["DiffviewStatus" .. status] = { fg = colors.git.change }
+					end
+					for _, status in ipairs({ "Deleted", "Unknown", "Broken" }) do
+						hl["DiffviewStatus" .. status] = { fg = colors.git.delete }
+					end
 				end,
 			})
 
@@ -1036,8 +1049,7 @@ require("lazy").setup({
 	-- NOTE: The import below can automatically add your own plugins, configuration, etc from `lua/custom/plugins/*.lua`
 	--    This is the easiest way to modularize your config.
 	--
-	--  Uncomment the following line and add your plugins to `lua/custom/plugins/*.lua` to get going.
-	-- { import = 'custom.plugins' },
+	{ import = "custom.plugins" },
 	--
 	-- For additional information with loading, sourcing and examples see `:help lazy.nvim-🔌-plugin-spec`
 	-- Or use telescope!
