@@ -916,6 +916,19 @@ require("lazy").setup({
 				styles = {
 					comments = { italic = false }, -- Disable italics in comments
 				},
+				on_highlights = function(hl, colors)
+					-- A few compact statusline blocks; keep the path and unused space quiet.
+					hl.StatuslineBranch = { fg = colors.blue, bg = colors.bg_highlight, bold = true }
+					hl.StatuslineFiletype = { fg = colors.fg_dark, bg = colors.bg_highlight }
+					hl.StatuslineLocation = { fg = colors.black, bg = colors.blue, bold = true }
+					hl.StatuslinePath = { fg = colors.comment, bg = colors.bg_statusline }
+					hl.StatuslineFilename = { fg = colors.fg, bg = colors.bg_statusline, bold = true }
+					hl.StatuslineModified = { fg = colors.yellow, bg = colors.bg_statusline }
+					-- Git counters use foreground accents on the uniform statusline background.
+					hl.StatuslineGitAdded = { fg = colors.git.add, bg = colors.bg_statusline }
+					hl.StatuslineGitChanged = { fg = colors.git.change, bg = colors.bg_statusline }
+					hl.StatuslineGitRemoved = { fg = colors.git.delete, bg = colors.bg_statusline }
+				end,
 			})
 
 			-- Load the colorscheme here.
@@ -951,20 +964,8 @@ require("lazy").setup({
 			-- - sr)'  - [S]urround [R]eplace [)] [']
 			require("mini.surround").setup()
 
-			-- Simple and easy statusline.
-			--  You could remove this setup call if you don't like it,
-			--  and try some other statusline plugin
-			local statusline = require("mini.statusline")
-			-- set use_icons to true if you have a Nerd Font
-			statusline.setup({ use_icons = vim.g.have_nerd_font })
-
-			-- You can configure sections in the statusline by overriding their
-			-- default behavior. For example, here we set the section for
-			-- cursor location to LINE:COLUMN
-			---@diagnostic disable-next-line: duplicate-set-field
-			statusline.section_location = function()
-				return "%2l:%-2v"
-			end
+			-- One global statusline: mode, Git, project-relative path, filetype, position.
+			require("custom.statusline").setup()
 
 			-- ... and there is more!
 			--  Check out: https://github.com/echasnovski/mini.nvim
