@@ -1,7 +1,7 @@
 local M = {}
 
 local language_servers = {
-	{ name = "clangd", executable = "clangd", filetype = "C/C++" },
+	{ name = "clangd", executable = "clangd", filetype = "C/C++/CUDA/OpenCL" },
 	{ name = "autotools_ls", executable = "autotools-language-server", filetype = "make" },
 	{ name = "neocmake", executable = "neocmakelsp", filetype = "CMake" },
 	{ name = "pylsp", executable = "pylsp", filetype = "Python" },
@@ -31,6 +31,7 @@ function M.check()
 	local expected_filetypes = {
 		["main.c"] = "c",
 		["main.cpp"] = "cpp",
+		["kernel.cl"] = "opencl",
 		["Makefile"] = "make",
 		["CMakeLists.txt"] = "cmake",
 		["script.py"] = "python",

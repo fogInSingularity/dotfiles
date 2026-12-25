@@ -6,6 +6,12 @@ local checks = {
 		text = "int main(void) { return 0; }\n",
 	},
 	{
+		server = "clangd",
+		executable = "clangd",
+		filename = "kernel.cl",
+		text = "__kernel void fill(__global float *out) { out[get_global_id(0)] = 1.0f; }\n",
+	},
+	{
 		server = "autotools_ls",
 		executable = "autotools-language-server",
 		filename = "Makefile",

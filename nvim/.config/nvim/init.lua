@@ -19,16 +19,18 @@ vim.g.maplocalleader = " "
 -- Set to true if you have a Nerd Font installed and selected in the terminal
 vim.g.have_nerd_font = false
 
--- Neovim currently leaves Vivado constraints untyped and may mistake .v files
--- for the V programming language. Make the HDL filetypes unambiguous so their
--- language servers can attach reliably.
+-- Make HDL and OpenCL filetypes unambiguous so their language servers attach.
+-- Neovim may otherwise detect .v as V and .cl as Common Lisp.
 vim.filetype.add({
 	extension = {
+		cl = "opencl",
 		v = "verilog",
 		vh = "verilog",
 		xdc = "xdc",
 	},
 })
+-- Reuse C syntax trees for OpenCL navigation and indent scopes.
+vim.treesitter.language.register("c", "opencl")
 
 -- [[ Setting options ]]
 -- See `:help vim.o`
@@ -648,14 +650,14 @@ require("lazy").setup({
 				clangd = {
 					cmd = {
 						"clangd",
-						"--compile-commands-dir=build",
 						"--background-index",
 						"--clang-tidy",
 						"--header-insertion=never",
 						"-j",
 						"4",
 					},
-					filetypes = { "c", "cpp", "cuda", "cl" },
+					-- clangd infers OpenCL from .cl; do not force -x cl on C/C++ buffers.
+					filetypes = { "c", "cpp", "cuda", "opencl" },
 					root_markers = {
 						".clangd",
 						".clang-tidy",
@@ -765,6 +767,7 @@ require("lazy").setup({
 					jsonc = true,
 					make = true,
 					automake = true,
+					opencl = true,
 					python = true,
 					sh = true,
 				}
