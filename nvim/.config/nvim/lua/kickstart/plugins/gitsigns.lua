@@ -5,7 +5,57 @@
 return {
   {
     'lewis6991/gitsigns.nvim',
+    config = function(_, opts)
+      require('gitsigns').setup(opts)
+
+      local api = vim.api
+      local group = api.nvim_create_augroup('GitsignsBlameNoBlockHighlight', { clear = true })
+      local ns = api.nvim_create_namespace('gitsigns_blame_win_hl')
+
+      api.nvim_create_autocmd('FileType', {
+        group = group,
+        pattern = 'gitsigns-blame',
+        callback = function(event)
+          -- Gitsigns opens the blame split next to the original window.
+          local source_win = vim.fn.win_getid(vim.fn.winnr('#'))
+          if not api.nvim_win_is_valid(source_win) then
+            return
+          end
+          local source_buf = api.nvim_win_get_buf(source_win)
+
+          local function clear_block_highlight()
+            for _, bufnr in ipairs({ source_buf, event.buf }) do
+              if api.nvim_buf_is_valid(bufnr) then
+                for _, mark in ipairs(api.nvim_buf_get_extmarks(bufnr, ns, 0, -1, { details = true })) do
+                  local hl = mark[4].hl_group
+                  if hl == 'CursorLine' or hl == '@markup.strong' then
+                    api.nvim_buf_del_extmark(bufnr, ns, mark[1])
+                  end
+                end
+              end
+            end
+          end
+
+          -- The pinned Gitsigns has no switch for commit-wide highlighting.
+          -- Run after its CursorMoved handler, preserving commit-message virtual lines.
+          vim.schedule(function()
+            if not api.nvim_buf_is_valid(event.buf) then
+              return
+            end
+            api.nvim_create_autocmd('CursorMoved', {
+              group = group,
+              buffer = event.buf,
+              callback = clear_block_highlight,
+            })
+            clear_block_highlight()
+          end)
+        end,
+      })
+    end,
     opts = {
+      current_line_blame = true,
+      current_line_blame_opts = { delay = 0 },
+      current_line_blame_formatter = ' <abbrev_sha> <author>, <author_time:%R> - <summary> ',
       on_attach = function(bufnr)
         local gitsigns = require 'gitsigns'
 
