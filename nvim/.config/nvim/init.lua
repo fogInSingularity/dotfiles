@@ -31,6 +31,8 @@ vim.filetype.add({
 })
 -- Reuse C syntax trees for OpenCL navigation and indent scopes.
 vim.treesitter.language.register("c", "opencl")
+-- XDC is Tcl syntax, but keeps its own filetype for the language server.
+vim.treesitter.language.register("tcl", { "tcl", "xdc" })
 
 -- [[ Setting options ]]
 -- See `:help vim.o`
