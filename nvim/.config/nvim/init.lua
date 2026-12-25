@@ -67,6 +67,12 @@ vim.schedule(function()
 	vim.o.clipboard = "unnamedplus"
 end)
 
+-- Disable visual line wrapping by default in all windows.
+vim.o.wrap = false
+
+-- Display diff filler lines as blank space instead of dashes.
+vim.opt.fillchars:append({ diff = " " })
+
 -- Enable break indent
 vim.o.breakindent = true
 
