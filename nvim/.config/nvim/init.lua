@@ -611,6 +611,14 @@ require("lazy").setup({
 				virtual_text = {
 					source = "if_many",
 					spacing = 2,
+					-- A generate loop can put hundreds of diagnostics on one line.
+					-- Keep every message, but render one marker instead of one per diagnostic.
+					prefix = function(_, index, total)
+						if index ~= total then
+							return ""
+						end
+						return total > 1 and ("■ [%d]"):format(total) or "■"
+					end,
 					format = function(diagnostic)
 						local diagnostic_message = {
 							[vim.diagnostic.severity.ERROR] = diagnostic.message,
