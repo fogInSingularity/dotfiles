@@ -870,8 +870,18 @@ require("lazy").setup({
 
 			sources = {
 				default = { "lsp", "path", "snippets", "lazydev" },
+				per_filetype = {
+					verilog = { inherit_defaults = true, "hdl_keywords" },
+					systemverilog = { inherit_defaults = true, "hdl_keywords" },
+				},
 				providers = {
 					lazydev = { module = "lazydev.integrations.blink", score_offset = 100 },
+					hdl_keywords = {
+						name = "HDL keywords",
+						module = "custom.completion.hdl_keywords",
+						min_keyword_length = 1,
+						score_offset = -5, -- Prefer semantic LSP results when both match.
+					},
 				},
 			},
 
